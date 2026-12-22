@@ -190,9 +190,24 @@ body {
   color: var(--muted);
 }
 
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
 .date {
   font: 10px 'DM Mono', monospace;
   letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.clock {
+  font: 500 12px 'DM Mono', monospace;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
 }
 
 .content {
@@ -454,7 +469,9 @@ body {
 
   .game-index { width: auto; }
   .sidebar-bottom { padding: 12px 16px; }
-  .topbar { padding: 0 16px; }
+  .topbar { padding: 10px 16px; }
+  .topbar-right { gap: 8px; }
+  .clock { font-size: 11px; }
   .game-area { padding: 16px; gap: 16px; }
   .game-heading { flex-direction: column; gap: 10px; }
   .frame-wrap { height: 380px; min-height: 300px; }
@@ -509,7 +526,10 @@ body {
 
     <header class="topbar">
       <div class="eyebrow">PALAISIPAN</div>
-      <div class="date" id="today"></div>
+      <div class="topbar-right">
+        <div class="date" id="today"></div>
+        <div class="clock" id="clock" aria-live="off">00:00:00 AM</div>
+      </div>
     </header>
 
     <div class="content">
@@ -568,6 +588,21 @@ body {
         </section>
 
         <section class="panel-section">
+          <div class="panel-title">DAILY STREAK</div>
+          <div class="metric-row">
+            <div class="metric">
+              <strong id="currentStreak">0</strong>
+              <span>CURRENT DAYS</span>
+            </div>
+            <div class="metric">
+              <strong id="bestStreak">0</strong>
+              <span>BEST DAYS</span>
+            </div>
+          </div>
+          <div class="par-result" id="streakNote">Complete all 6 puzzles to start a streak.</div>
+        </section>
+
+        <section class="panel-section">
           <div class="panel-title">PUZZLE CHECKLIST</div>
           <div class="history-list" id="progressList"></div>
         </section>
@@ -585,166 +620,219 @@ body {
 
 <script>
 const games = [
-  {
-    id: "minutecryptic",
-    name: "Minute Cryptic",
-    url: "https://www.minutecryptic.com/"
-  },
-  {
-    id: "minutebugtong",
-    name: "Minute Bugtong",
-    url: "https://minutebugtong.app/"
-  },
-  {
-    id: "connections",
-    name: "Connections",
-    url: "https://www.nytimes.com/games/connections"
-  },
-  {
-    id: "pyralinks",
-    name: "Pyralinks",
-    url: "https://www.pyralinks.com/"
-  },
-  {
-    id: "wordle",
-    name: "Wordle",
-    url: "https://www.nytimes.com/games/wordle/index.html"
-  },
-  {
-    id: "strands",
-    name: "Strands",
-    url: "https://www.nytimes.com/games/strands"
-  }
+  { id: "minutecryptic", name: "Minute Cryptic", url: "https://www.minutecryptic.com/" },
+  { id: "minutebugtong", name: "Minute Bugtong", url: "https://play.minutebugtong.app/puzzle" },
+  { id: "connections", name: "Connections", url: "https://www.nytimes.com/games/connections" },
+  { id: "pyralinks", name: "Pyralinks", url: "https://www.pyralinks.com/" },
+  { id: "wordle", name: "Wordle", url: "https://www.nytimes.com/games/wordle/index.html" },
+  { id: "strands", name: "Strands", url: "https://www.nytimes.com/games/strands" }
 ];
 
-let state = {};
-
-try {
-  state = JSON.parse(
-    localStorage.getItem("palaisipan-progress") || "{}"
-  ) || {};
-} catch {
-  state = {};
-}
-
+const STORAGE_KEY = "palaisipan-progress";
 const $ = id => document.getElementById(id);
 
+function localDateKey(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function shiftDateKey(dateKey, amount) {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  const date = new Date(year, month - 1, day);
+  date.setDate(date.getDate() + amount);
+  return localDateKey(date);
+}
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+
+    // Migrate the previous version's single-day checklist into today's record.
+    if (!saved.days) {
+      const migrated = {};
+      const today = localDateKey();
+      for (const game of games) {
+        if (saved[game.id]?.done) migrated[game.id] = true;
+      }
+      return { days: Object.keys(migrated).length ? { [today]: migrated } : {} };
+    }
+
+    return { days: saved.days && typeof saved.days === "object" ? saved.days : {} };
+  } catch {
+    return { days: {} };
+  }
+}
+
+let state = loadState();
+let activeDate = localDateKey();
+
 function saveState() {
-  localStorage.setItem(
-    "palaisipan-progress",
-    JSON.stringify(state)
-  );
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (error) {
+    console.warn("Could not save Palaisipan progress:", error);
+  }
+}
+
+function todayProgress() {
+  if (!state.days[activeDate]) state.days[activeDate] = {};
+  return state.days[activeDate];
 }
 
 function isDone(id) {
-  return !!(state[id] && state[id].done);
+  return todayProgress()[id] === true;
+}
+
+function completedCount(dateKey) {
+  const record = state.days[dateKey] || {};
+  return games.filter(game => record[game.id] === true).length;
+}
+
+function isDayComplete(dateKey) {
+  return completedCount(dateKey) === games.length;
+}
+
+function getStreaks() {
+  const today = localDateKey();
+  const yesterday = shiftDateKey(today, -1);
+
+  // A streak stays alive during today if yesterday was completed,
+  // even if today's checklist has not been finished yet.
+  let cursor = isDayComplete(today) ? today : yesterday;
+  let current = 0;
+
+  while (isDayComplete(cursor)) {
+    current++;
+    cursor = shiftDateKey(cursor, -1);
+  }
+
+  const completedDays = Object.keys(state.days)
+    .filter(isDayComplete)
+    .sort();
+
+  let best = 0;
+  let run = 0;
+  let previous = null;
+
+  for (const dateKey of completedDays) {
+    run = previous && shiftDateKey(previous, 1) === dateKey ? run + 1 : 1;
+    best = Math.max(best, run);
+    previous = dateKey;
+  }
+
+  return { current, best };
 }
 
 function renderNav() {
-  $("gameList").innerHTML = games.map((g, i) => `
+  $("gameList").innerHTML = games.map((game, index) => `
     <a
-      class="game-btn ${isDone(g.id) ? "done" : ""}"
-      href="${g.url}"
+      class="game-btn ${isDone(game.id) ? "done" : ""}"
+      href="${game.url}"
       target="_blank"
       rel="noopener noreferrer"
       style="text-decoration:none"
-      title="Open ${g.name} in a new tab"
+      title="Open ${game.name} in a new tab"
     >
-      <span class="game-index">
-        ${String(i + 1).padStart(2, "0")}
-      </span>
-
-      <span class="game-name">${g.name}</span>
-
+      <span class="game-index">${String(index + 1).padStart(2, "0")}</span>
+      <span class="game-name">${game.name}</span>
       <span class="game-state"></span>
     </a>
   `).join("");
 }
 
 function renderProgress() {
-  const count = games.filter(g => isDone(g.id)).length;
+  const count = completedCount(activeDate);
   const remaining = games.length - count;
-  const percentage = Math.round(
-    count / games.length * 100
-  );
+  const percentage = Math.round(count / games.length * 100);
+  const { current, best } = getStreaks();
 
-  $("overallCount").textContent =
-    `${count} / ${games.length}`;
-
-  $("overallFill").style.width =
-    `${percentage}%`;
-
-  $("overallNote").textContent =
-    `${count} puzzles completed.`;
-
+  $("overallCount").textContent = `${count} / ${games.length}`;
+  $("overallFill").style.width = `${percentage}%`;
+  $("overallNote").textContent = `${count} puzzles completed today.`;
   $("solvedMetric").textContent = count;
   $("remainingMetric").textContent = remaining;
+  $("trackerFill").style.width = `${percentage}%`;
+  $("progressPercent").textContent = `${percentage}% COMPLETED`;
 
-  $("trackerFill").style.width =
-    `${percentage}%`;
+  $("currentStreak").textContent = current;
+  $("bestStreak").textContent = best;
+  $("streakNote").textContent = count === games.length
+    ? "All puzzles completed. Your daily streak is secured!"
+    : current > 0
+      ? "Keep going — complete all 6 puzzles to extend your streak."
+      : "Complete all 6 puzzles in one day to start a streak.";
 
-  $("progressPercent").textContent =
-    `${percentage}% COMPLETED`;
-
-  $("progressList").innerHTML = games.map((g, i) => `
+  $("progressList").innerHTML = games.map((game, index) => `
     <label class="history-item">
-      <span>
-        ${String(i + 1).padStart(2, "0")} / ${g.name}
-      </span>
-
+      <span>${String(index + 1).padStart(2, "0")} / ${game.name}</span>
       <input
         type="checkbox"
         class="progress-check"
-        data-id="${g.id}"
-        ${isDone(g.id) ? "checked" : ""}
-        aria-label="Mark ${g.name} as completed"
+        data-id="${game.id}"
+        ${isDone(game.id) ? "checked" : ""}
+        aria-label="Mark ${game.name} as completed"
       >
     </label>
   `).join("");
 }
 
 function toggleDone(id, done) {
-  if (!games.some(g => g.id === id)) return;
+  if (!games.some(game => game.id === id)) return;
 
-  if (!state[id]) {
-    state[id] = {};
-  }
-
-  state[id].done = done;
-
+  const record = todayProgress();
   if (done) {
-    state[id].completedAt = new Date().toISOString();
+    record[id] = true;
   } else {
-    delete state[id].completedAt;
+    delete record[id];
   }
+
+  // Remove empty day records so storage stays tidy.
+  if (Object.keys(record).length === 0) delete state.days[activeDate];
 
   saveState();
   renderNav();
   renderProgress();
 }
 
-// Checkbox interaction
-$("progressList").addEventListener("change", event => {
-  const checkbox = event.target.closest(".progress-check");
+function updateClock() {
+  const now = new Date();
 
-  if (!checkbox) return;
+  $("clock").textContent = new Intl.DateTimeFormat("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true
+  }).format(now).toUpperCase();
 
-  toggleDone(checkbox.dataset.id, checkbox.checked);
-});
-
-// Date
-$("today").textContent =
-  new Intl.DateTimeFormat("en-PH", {
+  $("today").textContent = new Intl.DateTimeFormat("en-PH", {
     weekday: "short",
     month: "short",
     day: "2-digit",
     year: "numeric"
-  }).format(new Date()).toUpperCase();
+  }).format(now).toUpperCase();
 
-// Initial render
+  // Detect local midnight even if the page has stayed open.
+  const newDate = localDateKey(now);
+  if (newDate !== activeDate) {
+    activeDate = newDate;
+    renderNav();
+    renderProgress();
+  }
+}
+
+$("progressList").addEventListener("change", event => {
+  const checkbox = event.target.closest(".progress-check");
+  if (!checkbox) return;
+  toggleDone(checkbox.dataset.id, checkbox.checked);
+});
+
+// Initial render and live clock.
+updateClock();
 renderNav();
 renderProgress();
-
+setInterval(updateClock, 1000);
 </script>
 </body>
 </html>
