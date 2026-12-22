@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -31,7 +32,7 @@ body {
 }
 
 .shell {
-  width: min(1280px, 100%);
+  width: min(1480px, 100%);
   min-height: calc(100vh - 32px);
   margin: 0 auto;
   border: 2px solid var(--ink);
@@ -112,9 +113,10 @@ body {
   background: var(--soft);
 }
 
-.game-btn.active {
-  background: var(--ink);
-  color: var(--bg);
+.game-btn.done .game-state {
+  background: var(--green-border);
+  border-color: var(--green-border);
+  opacity: 1;
 }
 
 .game-index {
@@ -133,12 +135,6 @@ body {
   border-radius: 50%;
   opacity: 0.5;
   flex-shrink: 0;
-}
-
-.game-btn.done .game-state {
-  background: var(--green-border);
-  border-color: var(--green-border);
-  opacity: 1;
 }
 
 .sidebar-bottom {
@@ -205,19 +201,19 @@ body {
 
 .content {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(270px, 0.9fr);
+  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.85fr);
   flex: 1;
   min-height: 0;
 }
 
-/* Tracker Overview Area */
-.tracker-area {
+/* Game Area */
+.game-area {
   padding: 24px;
   border-right: 2px solid var(--ink);
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
 }
 
 .game-heading {
@@ -233,7 +229,7 @@ body {
 }
 
 .game-heading h1 {
-  font-size: clamp(28px, 3.8vw, 44px);
+  font-size: clamp(28px, 3.6vw, 44px);
   letter-spacing: -1.5px;
   line-height: 1.05;
   margin: 8px 0;
@@ -242,8 +238,8 @@ body {
 .game-description {
   font-size: 13px;
   color: var(--muted);
-  max-width: 500px;
-  line-height: 1.55;
+  max-width: 480px;
+  line-height: 1.5;
 }
 
 .status {
@@ -261,31 +257,519 @@ body {
   color: var(--green-ink);
 }
 
-.launch-card {
+.frame-wrap {
   border: 2px solid var(--ink);
-  padding: 20px;
-  background: var(--bg);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.launch-meta {
+  flex: 1;
+  min-height: 400px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-  flex: 1;
+  background: var(--panel);
 }
 
-.launch-url {
-  font: 11px 'DM Mono', monospace;
-  color: var(--muted);
-  word-break: break-all;
-}
-
-.launch-actions {
+.frame-head {
+  height: 36px;
+  border-bottom: 1px solid var(--ink);
   display: flex;
-  gap: 10
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  font: 9px 'DM Mono', monospace;
+  letter-spacing: 0.12em;
+  flex-shrink: 0;
+}
+
+.frame-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.small-link {
+  color: var(--ink);
+  font: 9px 'DM Mono', monospace;
+  text-decoration: none;
+  border-bottom: 1px solid var(--ink);
+  cursor: pointer;
+}
+
+#frameContent {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.frame-placeholder {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 32px;
+  gap: 12px;
+}
+
+.frame-placeholder .symbol {
+  font-size: 42px;
+  font-weight: 300;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.frame-placeholder .eyebrow {
+  font-size: 10px;
+  color: var(--ink);
+}
+
+.frame-placeholder p {
+  max-width: 340px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+
+/* Sidepanel */
+.sidepanel {
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.panel-section {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 20px;
+}
+
+.panel-title {
+  font: 9px 'DM Mono', monospace;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.metric-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.metric {
+  border: 1px solid var(--line);
+  padding: 14px 12px;
+}
+
+.metric strong {
+  display: block;
+  font-size: 26px;
+  letter-spacing: -1px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.metric span {
+  display: block;
+  font: 9px 'DM Mono', monospace;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+.par-result {
+  font: 10px 'DM Mono', monospace;
+  margin-top: 12px;
+  color: var(--muted);
+}
+
+.hint {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-top: 12px;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font: 10px 'DM Mono', monospace;
+  padding: 4px 0;
+}
+
+.history-item span:last-child {
+  color: var(--muted);
+  text-align: right;
+}
+
+/* Footer */
+.footer {
+  border-top: 2px solid var(--ink);
+  padding: 12px 24px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font: 9px 'DM Mono', monospace;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  body { padding: 10px; }
+  .shell {
+    grid-template-columns: 180px minmax(0, 1fr);
+    padding: 8px;
+    gap: 8px;
+  }
+  .content {
+    grid-template-columns: 1fr;
+  }
+  .game-area {
+    border-right: 0;
+    border-bottom: 2px solid var(--ink);
+    padding: 20px;
+  }
+  .frame-wrap {
+    height: 440px;
+    min-height: 360px;
+  }
+  .sidepanel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    padding: 20px;
+  }
+  .panel-section {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .shell {
+    display: flex;
+    flex-direction: column;
+  }
+  .brand { padding: 14px 16px; }
+  .brand-name { font-size: 20px; }
+  .nav-label { padding: 12px 16px 8px; }
+  .game-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .game-btn {
+    border-right: 1px solid var(--line);
+    padding: 10px 8px;
+    gap: 4px;
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 10px;
+  }
+  .game-btn:nth-child(3n) {
+    border-right: 0;
+  }
+  .game-index { width: auto; }
+  .sidebar-bottom { padding: 12px 16px; }
+  .topbar { padding: 0 16px; }
+  .game-area { padding: 16px; gap: 16px; }
+  .game-heading { flex-direction: column; gap: 10px; }
+  .frame-wrap { height: 380px; min-height: 300px; }
+  .sidepanel {
+    grid-template-columns: 1fr;
+    padding: 16px;
+    gap: 16px;
+  }
+  .panel-section {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 16px;
+  }
+  .footer {
+    padding: 12px 16px;
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-kicker">Your daily puzzle desk</div>
+      <div class="brand-name">PALAISIPAN<span style="font-weight:400">.</span></div>
+      <div class="brand-sub">A little space to think.</div>
+    </div>
+    <div class="nav-label">PUZZLE INDEX / 06</div>
+    <nav class="game-list" id="gameList"></nav>
+    <div class="sidebar-bottom">
+      <div class="overall"><span>DAILY PROGRESS</span><span id="overallCount">0 / 6</span></div>
+      <div class="progress-track"><div class="progress-fill" id="overallFill"></div></div>
+      <div class="overall-note" id="overallNote">A fresh page, six puzzles.</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="eyebrow">PERSONAL PUZZLE ARCHIVE</div>
+      <div class="date" id="today"></div>
+    </header>
+
+    <div class="content">
+      <section class="game-area">
+        <div class="game-heading">
+          <div>
+            <div class="eyebrow">YOUR DAILY PUZZLE DESK</div>
+            <h1>Make time to think.</h1>
+            <div class="game-description">
+              Choose a puzzle from the sidebar to open it in a new tab.
+              Return here to track your daily progress.
+            </div>
+          </div>
+          <div class="status">SIX DAILY PUZZLES</div>
+        </div>
+
+        <div class="frame-wrap">
+          <div class="frame-head">
+            <span>PUZZLE DESK</span>
+            <span class="mono">DAILY CHALLENGE / 06</span>
+          </div>
+          <div id="frameContent">
+            <div class="frame-placeholder">
+              <div class="symbol">⌘</div>
+              <div class="eyebrow">A LITTLE SPACE TO THINK</div>
+              <p>
+                Your puzzles open in separate tabs, so this page
+                stays ready for tracking your progress.
+              </p>
+              <p>ISIPAN. LARUIN. ULITIN.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="sidepanel">
+        <section class="panel-section">
+          <div class="panel-title">DAILY PROGRESS</div>
+          <div class="metric-row">
+            <div class="metric">
+              <strong id="solvedMetric">0</strong>
+              <span>COMPLETED</span>
+            </div>
+            <div class="metric">
+              <strong id="remainingMetric">6</strong>
+              <span>REMAINING</span>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="trackerFill"></div>
+          </div>
+          <div class="par-result" id="progressPercent">0% COMPLETED</div>
+        </section>
+
+        <section class="panel-section">
+          <div class="panel-title">PUZZLE CHECKLIST</div>
+          <div class="history-list" id="progressList"></div>
+        </section>
+
+        <section>
+          <div class="panel-title">DAILY NOTE</div>
+          <div class="hint" id="progressNote">
+            A fresh page, six puzzles. Take your time.
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="footer">
+      <span>ISIPAN. LARUIN. ULITIN.</span>
+      <span>PROGRESS SAVES ON THIS DEVICE</span>
+    </footer>
+  </main>
+</div>
+
+<script>
+const games = [
+  {
+    id: "minutecryptic",
+    name: "Minute Cryptic",
+    description: "One cryptic clue. A little lateral thinking.",
+    url: "https://www.minutecryptic.com/",
+    par: 1
+  },
+  {
+    id: "minutebugtong",
+    name: "Minute Bugtong",
+    description: "A Filipino bugtong for your daily dose of palaisipan.",
+    url: "",
+    par: 1
+  },
+  {
+    id: "connections",
+    name: "Connections",
+    description: "Find the four groups hiding in sixteen words.",
+    url: "https://www.nytimes.com/games/connections",
+    par: 4
+  },
+  {
+    id: "pyralinks",
+    name: "Pyralinks",
+    description: "Connect the clues and work your way through the puzzle.",
+    url: "",
+    par: 0
+  },
+  {
+    id: "wordle",
+    name: "Wordle",
+    description: "Guess the five-letter word in six tries.",
+    url: "https://www.nytimes.com/games/wordle/index.html",
+    par: 6
+  },
+  {
+    id: "strands",
+    name: "Strands",
+    description: "Find the themed words hidden in the letter grid.",
+    url: "https://www.nytimes.com/games/strands",
+    par: 0
+  }
+];
+
+let state = JSON.parse(
+  localStorage.getItem("palaisipan-progress") || "{}"
+);
+
+const $ = id => document.getElementById(id);
+
+function saveState() {
+  localStorage.setItem(
+    "palaisipan-progress",
+    JSON.stringify(state)
+  );
+}
+
+function isDone(id) {
+  return !!(state[id] && state[id].done);
+}
+
+function renderNav() {
+  $("gameList").innerHTML = games.map((g, i) => `
+    <a
+      class="game-btn ${isDone(g.id) ? "done" : ""}"
+      href="${g.url || "#"}"
+      ${g.url
+        ? 'target="_blank" rel="noopener noreferrer"'
+        : 'aria-disabled="true"'}
+      ${!g.url ? 'onclick="return false;"' : ""}
+      style="text-decoration:none"
+      title="${g.url ? "Open in a new tab" : "Game link not configured"}"
+    >
+      <span class="game-index">
+        ${String(i + 1).padStart(2, "0")}
+      </span>
+      <span class="game-name">${g.name}</span>
+      <span class="game-state"></span>
+    </a>
+  `).join("");
+
+  renderProgress();
+}
+
+function renderProgress() {
+  const count = games.filter(g => isDone(g.id)).length;
+  const remaining = games.length - count;
+  const percentage = Math.round(
+    count / games.length * 100
+  );
+
+  // Original sidebar progress
+  $("overallCount").textContent =
+    `${count} / ${games.length}`;
+
+  $("overallFill").style.width =
+    `${percentage}%`;
+
+  $("overallNote").textContent =
+    count === games.length
+      ? "All puzzles completed. Nice work."
+      : `${remaining} puzzle${remaining === 1 ? "" : "s"} left to solve.`;
+
+  // Right-side progress tracker
+  $("solvedMetric").textContent = count;
+  $("remainingMetric").textContent = remaining;
+
+  $("trackerFill").style.width =
+    `${percentage}%`;
+
+  $("progressPercent").textContent =
+    `${percentage}% COMPLETED`;
+
+  $("progressList").innerHTML = games.map((g, i) => `
+    <div class="history-item">
+      <span>
+        ${String(i + 1).padStart(2, "0")} / ${g.name}
+      </span>
+      <span style="color:${isDone(g.id) ? 'var(--green-ink)' : 'var(--muted)'}">
+        ${isDone(g.id) ? "✓ DONE" : "PENDING"}
+      </span>
+    </div>
+  `).join("");
+
+  $("progressNote").textContent =
+    count === games.length
+      ? "All six puzzles completed. Nice work!"
+      : `${count} out of 6 puzzles completed. Keep going!`;
+}
+
+// Marking a puzzle complete
+function toggleDone(id) {
+  if (!games.some(g => g.id === id)) return;
+
+  if (!state[id]) {
+    state[id] = {};
+  }
+
+  state[id].done = !state[id].done;
+
+  if (state[id].done) {
+    state[id].completedAt = new Date().toISOString();
+  } else {
+    delete state[id].completedAt;
+  }
+
+  saveState();
+  renderNav();
+}
+
+// Make puzzle completion available through the tracker.
+// Double-clicking a checklist item toggles its status.
+$("progressList").addEventListener("dblclick", event => {
+  const item = event.target.closest(".history-item");
+  if (!item) return;
+
+  const index = [...$("progressList").children].indexOf(item);
+  if (index >= 0 && games[index]) {
+    toggleDone(games[index].id);
+  }
+});
+
+// Date
+$("today").textContent =
+  new Intl.DateTimeFormat("en-PH", {
+    weekday: "short",
+    month: "short",
+    day: "2-digit",
+    year: "numeric"
+  }).format(new Date()).toUpperCase();
+
+// Initial render
+renderNav();
+</script>
+</body>
+</html>
