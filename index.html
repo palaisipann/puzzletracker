@@ -4,7 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Palaisipan — Daily Puzzle Desk</title>
+<title>Palaisipan</title>
+  <link rel="icon" type="image/x-icon" href="ico.ico">
+
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
@@ -60,12 +62,6 @@ body {
   font-family: 'DM Mono', monospace;
   text-transform: uppercase;
   letter-spacing: 0.16em;
-}
-
-.brand-kicker {
-  font-size: 9px;
-  color: var(--muted);
-  margin-bottom: 8px;
 }
 
 .brand-name {
@@ -251,12 +247,6 @@ body {
   flex-shrink: 0;
 }
 
-.status.done {
-  background: var(--green);
-  border-color: var(--green-border);
-  color: var(--green-ink);
-}
-
 .frame-wrap {
   border: 2px solid var(--ink);
   flex: 1;
@@ -276,19 +266,6 @@ body {
   font: 9px 'DM Mono', monospace;
   letter-spacing: 0.12em;
   flex-shrink: 0;
-}
-
-.frame-actions {
-  display: flex;
-  gap: 10px;
-}
-
-.small-link {
-  color: var(--ink);
-  font: 9px 'DM Mono', monospace;
-  text-decoration: none;
-  border-bottom: 1px solid var(--ink);
-  cursor: pointer;
 }
 
 #frameContent {
@@ -314,19 +291,6 @@ body {
   font-weight: 300;
   line-height: 1;
   margin-bottom: 4px;
-}
-
-.frame-placeholder .eyebrow {
-  font-size: 10px;
-  color: var(--ink);
-}
-
-.frame-placeholder p {
-  max-width: 340px;
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--muted);
-  margin: 0 0 8px;
 }
 
 /* Sidepanel */
@@ -383,13 +347,6 @@ body {
   color: var(--muted);
 }
 
-.hint {
-  font-size: 11px;
-  line-height: 1.5;
-  color: var(--muted);
-  margin-top: 12px;
-}
-
 .history-list {
   display: flex;
   flex-direction: column;
@@ -399,6 +356,7 @@ body {
 .history-item {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 12px;
   font: 10px 'DM Mono', monospace;
   padding: 4px 0;
@@ -407,6 +365,13 @@ body {
 .history-item span:last-child {
   color: var(--muted);
   text-align: right;
+}
+
+.progress-check {
+  accent-color: var(--green-border);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
 }
 
 /* Footer */
@@ -424,29 +389,35 @@ body {
 /* Responsive */
 @media (max-width: 900px) {
   body { padding: 10px; }
+
   .shell {
     grid-template-columns: 180px minmax(0, 1fr);
     padding: 8px;
     gap: 8px;
   }
+
   .content {
     grid-template-columns: 1fr;
   }
+
   .game-area {
     border-right: 0;
     border-bottom: 2px solid var(--ink);
     padding: 20px;
   }
+
   .frame-wrap {
     height: 440px;
     min-height: 360px;
   }
+
   .sidepanel {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 20px;
     padding: 20px;
   }
+
   .panel-section {
     border-bottom: 0;
     padding-bottom: 0;
@@ -458,13 +429,16 @@ body {
     display: flex;
     flex-direction: column;
   }
+
   .brand { padding: 14px 16px; }
   .brand-name { font-size: 20px; }
   .nav-label { padding: 12px 16px 8px; }
+
   .game-list {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
   }
+
   .game-btn {
     border-right: 1px solid var(--line);
     padding: 10px 8px;
@@ -473,24 +447,29 @@ body {
     align-items: flex-start;
     font-size: 10px;
   }
+
   .game-btn:nth-child(3n) {
     border-right: 0;
   }
+
   .game-index { width: auto; }
   .sidebar-bottom { padding: 12px 16px; }
   .topbar { padding: 0 16px; }
   .game-area { padding: 16px; gap: 16px; }
   .game-heading { flex-direction: column; gap: 10px; }
   .frame-wrap { height: 380px; min-height: 300px; }
+
   .sidepanel {
     grid-template-columns: 1fr;
     padding: 16px;
     gap: 16px;
   }
+
   .panel-section {
     border-bottom: 1px solid var(--line);
     padding-bottom: 16px;
   }
+
   .footer {
     padding: 12px 16px;
     flex-direction: column;
@@ -499,79 +478,93 @@ body {
 }
 </style>
 </head>
+
 <body>
 <div class="shell">
+
   <aside class="sidebar">
     <div class="brand">
-      <div class="brand-kicker">Your daily puzzle desk</div>
-      <div class="brand-name">PALAISIPAN<span style="font-weight:400">.</span></div>
+      <div class="brand-name">
+        PALAISIPAN<span style="font-weight:400">.</span>
+      </div>
       <div class="brand-sub">A little space to think.</div>
     </div>
+
     <div class="nav-label">PUZZLE INDEX / 06</div>
     <nav class="game-list" id="gameList"></nav>
+
     <div class="sidebar-bottom">
-      <div class="overall"><span>DAILY PROGRESS</span><span id="overallCount">0 / 6</span></div>
-      <div class="progress-track"><div class="progress-fill" id="overallFill"></div></div>
-      <div class="overall-note" id="overallNote">A fresh page, six puzzles.</div>
+      <div class="overall">
+        <span>DAILY PROGRESS</span>
+        <span id="overallCount">0 / 6</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="overallFill"></div>
+      </div>
+      <div class="overall-note" id="overallNote">0 puzzles completed.</div>
     </div>
   </aside>
 
   <main class="main">
+
     <header class="topbar">
-      <div class="eyebrow">PERSONAL PUZZLE ARCHIVE</div>
+      <div class="eyebrow">PALAISIPAN</div>
       <div class="date" id="today"></div>
     </header>
 
     <div class="content">
+
       <section class="game-area">
         <div class="game-heading">
           <div>
-            <div class="eyebrow">YOUR DAILY PUZZLE DESK</div>
-            <h1>Make time to think.</h1>
+            <div class="eyebrow">A LITTLE SPACE TO THINK</div>
+            <h1>PALAISIPAN.</h1>
             <div class="game-description">
-              Choose a puzzle from the sidebar to open it in a new tab.
-              Return here to track your daily progress.
+              Select a puzzle from the sidebar.
             </div>
           </div>
-          <div class="status">SIX DAILY PUZZLES</div>
+          <div class="status">06 PUZZLES</div>
         </div>
 
         <div class="frame-wrap">
           <div class="frame-head">
-            <span>PUZZLE DESK</span>
-            <span class="mono">DAILY CHALLENGE / 06</span>
+            <span>PALAISIPAN</span>
+            <span class="mono">PUZZLE DESK</span>
           </div>
+
           <div id="frameContent">
             <div class="frame-placeholder">
               <div class="symbol">⌘</div>
               <div class="eyebrow">A LITTLE SPACE TO THINK</div>
-              <p>
-                Your puzzles open in separate tabs, so this page
-                stays ready for tracking your progress.
-              </p>
-              <p>ISIPAN. LARUIN. ULITIN.</p>
             </div>
           </div>
         </div>
       </section>
 
       <aside class="sidepanel">
+
         <section class="panel-section">
           <div class="panel-title">DAILY PROGRESS</div>
+
           <div class="metric-row">
             <div class="metric">
               <strong id="solvedMetric">0</strong>
               <span>COMPLETED</span>
             </div>
+
             <div class="metric">
               <strong id="remainingMetric">6</strong>
               <span>REMAINING</span>
             </div>
           </div>
+
           <div class="progress-track">
             <div class="progress-fill" id="trackerFill"></div>
           </div>
-          <div class="par-result" id="progressPercent">0% COMPLETED</div>
+
+          <div class="par-result" id="progressPercent">
+            0% COMPLETED
+          </div>
         </section>
 
         <section class="panel-section">
@@ -579,12 +572,6 @@ body {
           <div class="history-list" id="progressList"></div>
         </section>
 
-        <section>
-          <div class="panel-title">DAILY NOTE</div>
-          <div class="hint" id="progressNote">
-            A fresh page, six puzzles. Take your time.
-          </div>
-        </section>
       </aside>
     </div>
 
@@ -592,6 +579,7 @@ body {
       <span>ISIPAN. LARUIN. ULITIN.</span>
       <span>PROGRESS SAVES ON THIS DEVICE</span>
     </footer>
+
   </main>
 </div>
 
@@ -600,50 +588,44 @@ const games = [
   {
     id: "minutecryptic",
     name: "Minute Cryptic",
-    description: "One cryptic clue. A little lateral thinking.",
-    url: "https://www.minutecryptic.com/",
-    par: 1
+    url: "https://www.minutecryptic.com/"
   },
   {
     id: "minutebugtong",
     name: "Minute Bugtong",
-    description: "A Filipino bugtong for your daily dose of palaisipan.",
-    url: "",
-    par: 1
+    url: "https://minutebugtong.app/"
   },
   {
     id: "connections",
     name: "Connections",
-    description: "Find the four groups hiding in sixteen words.",
-    url: "https://www.nytimes.com/games/connections",
-    par: 4
+    url: "https://www.nytimes.com/games/connections"
   },
   {
     id: "pyralinks",
     name: "Pyralinks",
-    description: "Connect the clues and work your way through the puzzle.",
-    url: "",
-    par: 0
+    url: "https://www.pyralinks.com/"
   },
   {
     id: "wordle",
     name: "Wordle",
-    description: "Guess the five-letter word in six tries.",
-    url: "https://www.nytimes.com/games/wordle/index.html",
-    par: 6
+    url: "https://www.nytimes.com/games/wordle/index.html"
   },
   {
     id: "strands",
     name: "Strands",
-    description: "Find the themed words hidden in the letter grid.",
-    url: "https://www.nytimes.com/games/strands",
-    par: 0
+    url: "https://www.nytimes.com/games/strands"
   }
 ];
 
-let state = JSON.parse(
-  localStorage.getItem("palaisipan-progress") || "{}"
-);
+let state = {};
+
+try {
+  state = JSON.parse(
+    localStorage.getItem("palaisipan-progress") || "{}"
+  ) || {};
+} catch {
+  state = {};
+}
 
 const $ = id => document.getElementById(id);
 
@@ -662,23 +644,21 @@ function renderNav() {
   $("gameList").innerHTML = games.map((g, i) => `
     <a
       class="game-btn ${isDone(g.id) ? "done" : ""}"
-      href="${g.url || "#"}"
-      ${g.url
-        ? 'target="_blank" rel="noopener noreferrer"'
-        : 'aria-disabled="true"'}
-      ${!g.url ? 'onclick="return false;"' : ""}
+      href="${g.url}"
+      target="_blank"
+      rel="noopener noreferrer"
       style="text-decoration:none"
-      title="${g.url ? "Open in a new tab" : "Game link not configured"}"
+      title="Open ${g.name} in a new tab"
     >
       <span class="game-index">
         ${String(i + 1).padStart(2, "0")}
       </span>
+
       <span class="game-name">${g.name}</span>
+
       <span class="game-state"></span>
     </a>
   `).join("");
-
-  renderProgress();
 }
 
 function renderProgress() {
@@ -688,7 +668,6 @@ function renderProgress() {
     count / games.length * 100
   );
 
-  // Original sidebar progress
   $("overallCount").textContent =
     `${count} / ${games.length}`;
 
@@ -696,11 +675,8 @@ function renderProgress() {
     `${percentage}%`;
 
   $("overallNote").textContent =
-    count === games.length
-      ? "All puzzles completed. Nice work."
-      : `${remaining} puzzle${remaining === 1 ? "" : "s"} left to solve.`;
+    `${count} puzzles completed.`;
 
-  // Right-side progress tracker
   $("solvedMetric").textContent = count;
   $("remainingMetric").textContent = remaining;
 
@@ -711,33 +687,32 @@ function renderProgress() {
     `${percentage}% COMPLETED`;
 
   $("progressList").innerHTML = games.map((g, i) => `
-    <div class="history-item">
+    <label class="history-item">
       <span>
         ${String(i + 1).padStart(2, "0")} / ${g.name}
       </span>
-      <span style="color:${isDone(g.id) ? 'var(--green-ink)' : 'var(--muted)'}">
-        ${isDone(g.id) ? "✓ DONE" : "PENDING"}
-      </span>
-    </div>
-  `).join("");
 
-  $("progressNote").textContent =
-    count === games.length
-      ? "All six puzzles completed. Nice work!"
-      : `${count} out of 6 puzzles completed. Keep going!`;
+      <input
+        type="checkbox"
+        class="progress-check"
+        data-id="${g.id}"
+        ${isDone(g.id) ? "checked" : ""}
+        aria-label="Mark ${g.name} as completed"
+      >
+    </label>
+  `).join("");
 }
 
-// Marking a puzzle complete
-function toggleDone(id) {
+function toggleDone(id, done) {
   if (!games.some(g => g.id === id)) return;
 
   if (!state[id]) {
     state[id] = {};
   }
 
-  state[id].done = !state[id].done;
+  state[id].done = done;
 
-  if (state[id].done) {
+  if (done) {
     state[id].completedAt = new Date().toISOString();
   } else {
     delete state[id].completedAt;
@@ -745,18 +720,16 @@ function toggleDone(id) {
 
   saveState();
   renderNav();
+  renderProgress();
 }
 
-// Make puzzle completion available through the tracker.
-// Double-clicking a checklist item toggles its status.
-$("progressList").addEventListener("dblclick", event => {
-  const item = event.target.closest(".history-item");
-  if (!item) return;
+// Checkbox interaction
+$("progressList").addEventListener("change", event => {
+  const checkbox = event.target.closest(".progress-check");
 
-  const index = [...$("progressList").children].indexOf(item);
-  if (index >= 0 && games[index]) {
-    toggleDone(games[index].id);
-  }
+  if (!checkbox) return;
+
+  toggleDone(checkbox.dataset.id, checkbox.checked);
 });
 
 // Date
@@ -770,6 +743,8 @@ $("today").textContent =
 
 // Initial render
 renderNav();
+renderProgress();
+
 </script>
 </body>
 </html>
